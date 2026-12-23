@@ -2,6 +2,9 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<script>/*auto-update*/(function(){var B="20261223220449";try{fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.json()}).then(function(j){if(j&&j.v&&j.v!==B){var k="so-upd-"+j.v;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,1);var u=new URL(location.href);u.searchParams.set("v",j.v);location.replace(u.href)}}).catch(function(){})}catch(e){}})();</script>
+
+
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#050b1d">
 <meta name="robots" content="noindex, nofollow">
@@ -614,9 +617,9 @@ const KEY="siddco-office-demo-v1";
 function persist(){try{const keep={};["projects","dossiers","files","corrections","tasks","messages","acks","comments","drafts","activity","members"].forEach(c=>keep[c]=S[c].map(x=>x.versions?{...x,versions:x.versions.filter(v=>!v.local)}:x));localStorage.setItem(KEY,JSON.stringify(keep))}catch(e){}}
 (async()=>{
   try{
-    let base=await (await fetch("data.json")).json(),saved=null;
+    let base=await (await fetch("data.json?t="+Date.now(),{cache:"no-store"})).json(),saved=null;
     try{saved=JSON.parse(localStorage.getItem(KEY)||"null")}catch(e){}
-    C.forEach(c=>S[c]=(saved&&saved[c])||base[c]||[]);S.files.forEach(f=>{if(!f.share){const b=(base.files||[]).find(x=>x.id===f.id);if(b?.share)f.share=b.share}});
+    C.forEach(c=>{const b=base[c]||[],sv=(saved&&saved[c])||[],m=new Map();b.forEach(x=>m.set(x.id??JSON.stringify(x),x));sv.forEach(x=>{const k=x.id??JSON.stringify(x),o=m.get(k);m.set(k,o&&o.share&&!x.share?{...x,share:o.share}:x)});S[c]=[...m.values()]});S.files.forEach(f=>{if(!f.share){const b=(base.files||[]).find(x=>x.id===f.id);if(b?.share)f.share=b.share}});
     meId=ls.get("so-me");if(meId&&!mem(meId))meId=null;
     isOwner=meId==="arona";live=true;
     $("conn").textContent="Preview edition · changes are kept on this device";

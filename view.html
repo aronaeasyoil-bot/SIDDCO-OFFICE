@@ -2,6 +2,9 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<script>/*auto-update*/(function(){var B="20261223220449";try{fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.json()}).then(function(j){if(j&&j.v&&j.v!==B){var k="so-upd-"+j.v;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,1);var u=new URL(location.href);u.searchParams.set("v",j.v);location.replace(u.href)}}).catch(function(){})}catch(e){}})();</script>
+
+
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#050b1d">
 <meta name="robots" content="noindex, nofollow">
@@ -62,7 +65,7 @@ document.querySelectorAll("[data-z]").forEach(b=>b.onclick=()=>{if(!pdf)return;z
 (async()=>{
   const tok=location.hash.slice(1);
   try{
-    const all=await (await fetch("shares.json",{cache:"no-store"})).json();
+    const all=await (await fetch("shares.json?t="+Date.now(),{cache:"no-store"})).json();
     const d=Object.prototype.hasOwnProperty.call(all,tok)?all[tok]:null;
     if(!d){$("t").textContent="Link not available";$("bt").textContent="—";note("This link is not valid","It may have been withdrawn. Please ask the sender for a new link.");return}
     document.title=d.title+" · SIDDCO Group";

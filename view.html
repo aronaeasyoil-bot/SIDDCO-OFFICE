@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<title>Shared document · SIDDCO Group</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@600;800&family=Red+Hat+Text:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--navy:#0b1f4b;--navy2:#13306e;--acc:#e0115f;--bg:#eef1f7;--ink:#0b1f4b;--mute:#5b6987;--line:#dfe4ef}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "Red Hat Text",system-ui,sans-serif}
+h1,h2{font-family:"Red Hat Display",system-ui,sans-serif;line-height:1.12;margin:0}
+header{background:var(--navy);color:#fff;padding:28px clamp(18px,5vw,56px) 34px;position:relative;overflow:hidden}
+header svg.bg{position:absolute;right:-60px;top:-60px;opacity:.18}
+.brand{display:flex;align-items:center;gap:10px;font:800 15px "Red Hat Display",sans-serif;letter-spacing:.08em;text-transform:uppercase}
+.brand i{width:10px;height:10px;border-radius:50%;background:var(--acc);display:inline-block}
+.tag{display:inline-block;margin-top:26px;padding:4px 10px;border-radius:99px;background:rgba(255,255,255,.12);font-size:12px;font-weight:600;letter-spacing:.04em;text-transform:uppercase}
+h1{font-size:clamp(26px,4.4vw,44px);font-weight:800;margin-top:12px;max-width:24ch}
+.meta{color:#c9d3ec;margin-top:10px;display:flex;flex-wrap:wrap;gap:6px 18px;font-size:14px}
+main{max-width:980px;margin:-18px auto 40px;padding:0 clamp(12px,3vw,24px);position:relative}
+.bar{background:#fff;border:1px solid var(--line);border-radius:14px 14px 0 0;padding:10px 14px;display:flex;align-items:center;gap:8px}
+.bar b{flex:1;font-size:14px}
+.bar button{border:1px solid var(--line);background:#fff;border-radius:8px;min-width:36px;height:34px;font:inherit;cursor:pointer;color:var(--ink)}
+.doc{background:#dfe4ef;border:1px solid var(--line);border-top:0;border-radius:0 0 14px 14px;padding:12px;text-align:center;min-height:300px}
+.doc canvas{display:block;margin:0 auto 12px;background:#fff;box-shadow:0 2px 10px rgba(11,31,75,.12);max-width:100%}
+.note{background:#fff;border-radius:12px;padding:44px 22px;color:var(--mute);max-width:520px;margin:40px auto}
+.note h2{color:var(--ink);font-size:20px;margin-bottom:8px}
+footer{text-align:center;color:var(--mute);font-size:13px;padding:0 16px 30px}
+</style>
+</head>
+<body>
+<header>
+  <svg class="bg" width="320" height="320" viewBox="0 0 30 30" aria-hidden="true"><circle cx="15" cy="15" r="13" fill="none" stroke="#fff" stroke-width="1"/><path d="M15 2v26M4 15c4-5 18-5 22 0M4 15c4 5 18 5 22 0" fill="none" stroke="#e0115f" stroke-width="1"/></svg>
+  <div class="brand"><i></i>SIDDCO Group</div>
+  <span class="tag" id="proj">Shared document</span>
+  <h1 id="t">Opening document…</h1>
+  <div class="meta" id="m"></div>
+</header>
+<main>
+  <div class="bar"><b id="bt">Document</b><button data-z="-1" aria-label="Zoom out">−</button><button data-z="1" aria-label="Zoom in">+</button></div>
+  <div class="doc" id="doc"></div>
+</main>
+<footer>Shared with you by SIDDCO Group. This link gives access to this document only.</footer>
+<script>
+const $=id=>document.getElementById(id);
+const note=(h,p)=>{$("doc").innerHTML=`<div class="note"><h2>${h}</h2><p>${p}</p></div>`};
+const fmt=t=>t?new Date(t).toLocaleDateString("en-GB",{day:"numeric",month:"long",year:"numeric"}):"";
+const loadJs=src=>new Promise((ok,ko)=>{const s=document.createElement("script");s.src=src;s.onload=ok;s.onerror=ko;document.head.appendChild(s)});
+let pdf=null,zoom=1;
+async function draw(){
+  const box=$("doc");box.innerHTML="";
+  const W=Math.max(box.clientWidth-24,240)*zoom,dpr=Math.min(devicePixelRatio||1,2);
+  const r=(await pdf.getPage(1)).getViewport({scale:1});
+  const io=new IntersectionObserver(es=>es.forEach(async e=>{if(!e.isIntersecting||e.target._d)return;e.target._d=1;io.unobserve(e.target);const pg=await pdf.getPage(+e.target.dataset.p),v0=pg.getViewport({scale:1}),vp=pg.getViewport({scale:W/v0.width*dpr}),c=e.target;c.width=vp.width;c.height=vp.height;await pg.render({canvasContext:c.getContext("2d"),viewport:vp}).promise}),{rootMargin:"600px"});
+  for(let i=1;i<=pdf.numPages;i++){const c=document.createElement("canvas");c.dataset.p=i;c.style.width=W+"px";c.style.height=(W*r.height/r.width)+"px";c.setAttribute("aria-label","Page "+i);box.appendChild(c);io.observe(c)}
+}
+document.querySelectorAll("[data-z]").forEach(b=>b.onclick=()=>{if(!pdf)return;zoom=Math.min(3,Math.max(.5,zoom+(+b.dataset.z)*.25));draw()});
+(async()=>{
+  const tok=location.hash.slice(1);
+  try{
+    const all=await (await fetch("shares.json",{cache:"no-store"})).json();
+    const d=Object.prototype.hasOwnProperty.call(all,tok)?all[tok]:null;
+    if(!d){$("t").textContent="Link not available";$("bt").textContent="—";note("This link is not valid","It may have been withdrawn. Please ask the sender for a new link.");return}
+    document.title=d.title+" · SIDDCO Group";
+    $("proj").textContent=d.project;$("t").textContent=d.title;$("bt").textContent=(d.code?d.code+" · ":"")+d.dossier;
+    $("m").innerHTML="";[d.ref&&"Ref. "+d.ref,fmt(d.date)].filter(Boolean).forEach(x=>{const s=document.createElement("span");s.textContent=x;$("m").appendChild(s)});
+    if(!d.url||!/^docs\/[\w .\-()]+\.pdf$/i.test(d.url)){note("Confidential document","The document will be available to read here shortly.");return}
+    $("doc").innerHTML='<p style="color:#5b6987;padding:40px">Loading…</p>';
+    await loadJs("lib/pdf.min.js");pdfjsLib.GlobalWorkerOptions.workerSrc=new URL("lib/pdf.worker.min.js",location.href).href;
+    pdf=await pdfjsLib.getDocument({data:await (await fetch(d.url)).arrayBuffer()}).promise;draw();
+  }catch(e){note("Could not open the document","Please check your connection and reload the page.")}
+})();
+</script>
+</body>
+</html>

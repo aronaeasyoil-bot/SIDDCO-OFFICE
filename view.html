@@ -3,17 +3,18 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#050b1d">
 <meta name="robots" content="noindex, nofollow">
 <meta name="referrer" content="no-referrer">
 <title>Shared document · SIDDCO Group</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@600;800&family=Red+Hat+Text:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
-:root{--navy:#0b1f4b;--navy2:#13306e;--acc:#e0115f;--bg:#eef1f7;--ink:#0b1f4b;--mute:#5b6987;--line:#dfe4ef}
+:root{color-scheme:dark;--navy:#0c1736;--navy2:#13306e;--acc:#e0115f;--bg:#050b1d;--ink:#e9eefb;--mute:#98a6c6;--line:#1c2a52}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "Red Hat Text",system-ui,sans-serif}
 h1,h2{font-family:"Red Hat Display",system-ui,sans-serif;line-height:1.12;margin:0}
-header{background:var(--navy);color:#fff;padding:28px clamp(18px,5vw,56px) 34px;position:relative;overflow:hidden}
+header{background:linear-gradient(160deg,#0c1736,#13306e);color:#fff;padding:28px clamp(18px,5vw,56px) 34px;position:relative;overflow:hidden}
 header svg.bg{position:absolute;right:-60px;top:-60px;opacity:.18}
 .brand{display:flex;align-items:center;gap:10px;font:800 15px "Red Hat Display",sans-serif;letter-spacing:.08em;text-transform:uppercase}
 .brand i{width:10px;height:10px;border-radius:50%;background:var(--acc);display:inline-block}
@@ -21,12 +22,12 @@ header svg.bg{position:absolute;right:-60px;top:-60px;opacity:.18}
 h1{font-size:clamp(26px,4.4vw,44px);font-weight:800;margin-top:12px;max-width:24ch}
 .meta{color:#c9d3ec;margin-top:10px;display:flex;flex-wrap:wrap;gap:6px 18px;font-size:14px}
 main{max-width:980px;margin:-18px auto 40px;padding:0 clamp(12px,3vw,24px);position:relative}
-.bar{background:#fff;border:1px solid var(--line);border-radius:14px 14px 0 0;padding:10px 14px;display:flex;align-items:center;gap:8px}
+.bar{background:#0c1736;border:1px solid var(--line);border-radius:14px 14px 0 0;padding:10px 14px;display:flex;align-items:center;gap:8px}
 .bar b{flex:1;font-size:14px}
-.bar button{border:1px solid var(--line);background:#fff;border-radius:8px;min-width:36px;height:34px;font:inherit;cursor:pointer;color:var(--ink)}
-.doc{background:#dfe4ef;border:1px solid var(--line);border-top:0;border-radius:0 0 14px 14px;padding:12px;text-align:center;min-height:300px}
+.bar button{border:1px solid var(--line);background:#0f1d42;border-radius:8px;min-width:36px;height:34px;font:inherit;cursor:pointer;color:var(--ink)}
+.doc{background:#0a1430;border:1px solid var(--line);border-top:0;border-radius:0 0 14px 14px;padding:12px;text-align:center;min-height:300px}
 .doc canvas{display:block;margin:0 auto 12px;background:#fff;box-shadow:0 2px 10px rgba(11,31,75,.12);max-width:100%}
-.note{background:#fff;border-radius:12px;padding:44px 22px;color:var(--mute);max-width:520px;margin:40px auto}
+.note{background:#0f1d42;border-radius:12px;padding:44px 22px;color:var(--mute);max-width:520px;margin:40px auto}
 .note h2{color:var(--ink);font-size:20px;margin-bottom:8px}
 footer{text-align:center;color:var(--mute);font-size:13px;padding:0 16px 30px}
 </style>
@@ -68,7 +69,7 @@ document.querySelectorAll("[data-z]").forEach(b=>b.onclick=()=>{if(!pdf)return;z
     $("proj").textContent=d.project;$("t").textContent=d.title;$("bt").textContent=(d.code?d.code+" · ":"")+d.dossier;
     $("m").innerHTML="";[d.ref&&"Ref. "+d.ref,fmt(d.date)].filter(Boolean).forEach(x=>{const s=document.createElement("span");s.textContent=x;$("m").appendChild(s)});
     if(!d.url||!/^docs\/[\w .\-()]+\.pdf$/i.test(d.url)){note("Confidential document","The document will be available to read here shortly.");return}
-    $("doc").innerHTML='<p style="color:#5b6987;padding:40px">Loading…</p>';
+    $("doc").innerHTML='<p style="color:#98a6c6;padding:40px">Loading…</p>';
     await loadJs("lib/pdf.min.js");pdfjsLib.GlobalWorkerOptions.workerSrc=new URL("lib/pdf.worker.min.js",location.href).href;
     pdf=await pdfjsLib.getDocument({data:await (await fetch(d.url)).arrayBuffer()}).promise;draw();
   }catch(e){note("Could not open the document","Please check your connection and reload the page.")}
